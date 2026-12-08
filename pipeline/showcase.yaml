@@ -26,6 +26,8 @@ images:
   - long-wavelength-nircam-orion-nebula
   - weic2326e                                   # Crab Nebula
   - weic2403c                                   # NGC 628 (PHANGS)
+  - sombrerogalaxy1                             # Sombrero Galaxy
+  - potm2308b                                   # M51 Whirlpool
   # --- Hubble ---
   - heic1501a                                   # Pillars of Creation (2014)
   - heic0611b                                   # Ultra Deep Field

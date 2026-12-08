@@ -71,6 +71,18 @@ def _get(url: str, session: requests.Session, tries: int = 4) -> bytes | None:
     return None
 
 
+def quadkey(level: int, x: int, y: int) -> str:
+    """Bing-style quadtree key used by older WWT studies ({Q} in the URL template)."""
+    return "".join(str(((x >> (i - 1)) & 1) + 2 * ((y >> (i - 1)) & 1)) for i in range(level, 0, -1))
+
+
+def tile_url(template: str, level: int, x: int, y: int) -> str:
+    import re as _re
+    u = template.replace("{1}", str(level)).replace("{2}", str(x)).replace("{3}", str(y))
+    u = u.replace("{Q}", quadkey(level, x, y))
+    return _re.sub(r"\{S:(\d)\}", lambda m: m[1], u)
+
+
 def load_wwt(rec: dict, max_px: int = 8192, level: int | None = None, cache: Path | None = None) -> Ingestable:
     """Assemble a WWT TAN pyramid at the deepest level whose canvas fits in max_px."""
     w = rec["wwt"]
@@ -101,7 +113,7 @@ def load_wwt(rec: dict, max_px: int = 8192, level: int | None = None, cache: Pat
     ext = w["ext"]
     def fetch(xy):
         x, y = xy
-        url = w["url"].replace("{1}", str(level)).replace("{2}", str(x)).replace("{3}", str(y))
+        url = tile_url(w["url"], level, x, y)
         cpath = cache / rec["id"] / f"L{level}X{x}Y{y}{ext}" if cache else None
         if cpath and cpath.exists():
             return xy, cpath.read_bytes()

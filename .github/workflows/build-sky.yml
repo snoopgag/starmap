@@ -83,9 +83,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: work
-          key: sky-work-${{ hashFiles('pipeline/skypipe/hips.py', 'pipeline/skypipe/sources.py') }}-${{ hashFiles('pipeline/showcase.yaml', 'pipeline/sources/*.yaml') }}
+          key: sky-work-${{ hashFiles('pipeline/skypipe/hips.py') }}-${{ hashFiles('pipeline/showcase.yaml', 'pipeline/sources/*.yaml') }}
           restore-keys: |
-            sky-work-${{ hashFiles('pipeline/skypipe/hips.py', 'pipeline/skypipe/sources.py') }}-
+            sky-work-${{ hashFiles('pipeline/skypipe/hips.py') }}-
 
       - name: Offline survey backdrop (DSS2 colour, orders 0-3)
         run: |

@@ -222,7 +222,10 @@ export function pick(x, y) {
 }
 
 // ---- live streaming of WWT pyramids ------------------------------------------------------
-const tileURL = (w, L, x, y) => w.url.replace('{1}', L).replace('{2}', x).replace('{3}', y);
+// WWT tile URL templates: {1}=level {2}=x {3}=y, or a Bing-style quadkey {Q} with server {S:n}
+const quadkey = (L, x, y) => { let q = ''; for (let i = L; i > 0; i--) q += ((x >> (i - 1)) & 1) + 2 * ((y >> (i - 1)) & 1); return q; };
+const tileURL = (w, L, x, y) => w.url.replace('{1}', L).replace('{2}', x).replace('{3}', y)
+  .replace('{Q}', quadkey(L, x, y)).replace(/\{S:(\d)\}/, '$1');
 
 function loadTile(url) {
   return new Promise((resolve) => {
