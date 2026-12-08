@@ -1,0 +1,116 @@
+# Nancy Grace Roman Space Telescope — first-light images (released 7 Dec 2026, AGU, San Francisco)
+#
+# NASA has not yet published astrometric metadata (AVM/WCS) for these images, so they start
+# with an APPROXIMATE placement from each target's catalogued position and the published
+# field size, and are drawn with dashed outlines in the viewer.  The pipeline upgrades a
+# placement automatically when either:
+#   * `avm_url` points at a release file that carries AVM tags (exact), or
+#   * the ASTROMETRY_API_KEY secret is set: the image is blind-solved against the star
+#     field by nova.astrometry.net and the solved WCS replaces the estimate (exact).
+#
+# Image credits: NASA, STScI, Caltech/IPAC; image processing J. DePasquale, A. Pagan,
+# R. Hurt, D. Fadda, M. Rizzo (+ V. Mehta for Abell 3128).  NASA media is not copyrighted;
+# credit is still required.  Preview files below are the ESA-hosted 4k versions.
+images:
+  - id: roman-carina
+    name: "Carina Nebula complex (Roman first light)"
+    mission: roman
+    ra: 161.10
+    dec: -59.60
+    fov: 1.0
+    con: CAR
+    credits: "NASA, STScI, Caltech/IPAC. Image processing: J. DePasquale, A. Pagan, R. Hurt, D. Fadda, M. Rizzo"
+    creditsUrl: "https://www.esa.int/About_Us/Directorates/Science/First_images_from_Roman_Space_Telescope_unveiled"
+    desc: "Roman's 1.3-billion-pixel view of the Carina Nebula complex, about 7,600 light-years away: roughly 19,000 square light-years of the Milky Way holding stars at nearly every stage of life, including the Cosmic Cliffs region."
+    approximate: true
+    source:
+      type: manual
+      url: "https://media.esa.int/global/public/on-demand/image/2026/12/402970/image-thumb__402970__fit_medium/carina-4k.99464628.webp"
+      width_deg: 1.40
+      rotation: 0
+      solve: true
+  - id: roman-lmc
+    name: "Large Magellanic Cloud bar (Roman first light)"
+    mission: roman
+    ra: 81.0
+    dec: -69.75
+    fov: 1.2
+    con: DOR
+    credits: "NASA, STScI, Caltech/IPAC. Image processing: A. Pagan, J. DePasquale, R. Hurt, D. Fadda, M. Rizzo"
+    creditsUrl: "https://www.esa.int/About_Us/Directorates/Science/First_images_from_Roman_Space_Telescope_unveiled"
+    desc: "The central bar of the Large Magellanic Cloud, a satellite galaxy of the Milky Way about 160,000 light-years away. The field spans about 4,600 light-years and reveals many kinds of variable stars."
+    approximate: true
+    source:
+      type: manual
+      url: "https://media.esa.int/global/public/on-demand/image/2026/12/402971/image-thumb__402971__fit_medium/roman-lmc-4k.e1bc9b11.webp"
+      width_deg: 1.65
+      rotation: 0
+      solve: true
+  - id: roman-fornax-a
+    name: "Fornax A and NGC 1317 (Roman first light)"
+    mission: roman
+    ra: 50.68
+    dec: -37.16
+    fov: 0.4
+    con: FOR
+    credits: "NASA, STScI, Caltech/IPAC. Image processing: A. Pagan, J. DePasquale, R. Hurt, D. Fadda, M. Rizzo"
+    creditsUrl: "https://www.esa.int/About_Us/Directorates/Science/First_images_from_Roman_Space_Telescope_unveiled"
+    desc: "The giant elliptical galaxy Fornax A (NGC 1316), about 65 million light-years away, with its smaller neighbour NGC 1317. Faint stellar shells record a galaxy merger roughly 3 billion years ago."
+    approximate: true
+    source:
+      type: manual
+      url: "https://media.esa.int/global/public/on-demand/image/2026/12/402969/image-thumb__402969__fit_medium/roman-fornax-a-4k.59b91942.webp"
+      width_deg: 0.80
+      rotation: 0
+      solve: true
+  - id: roman-abell-3128
+    name: "Roman Deep Field preview: Abell 3128 (Roman first light)"
+    mission: roman
+    ra: 52.68
+    dec: -52.52
+    fov: 0.4
+    con: RET
+    credits: "NASA, STScI, Caltech/IPAC. Image processing: R. Hurt, A. Pagan, J. DePasquale, D. Fadda, V. Mehta, M. Rizzo"
+    creditsUrl: "https://www.esa.int/About_Us/Directorates/Science/First_images_from_Roman_Space_Telescope_unveiled"
+    desc: "Eight hours of observing centred on the galaxy cluster Abell 3128, about 800 million light-years away: Roman's deepest view so far, filled with thousands of background galaxies. Euclid has imaged the same cluster."
+    approximate: true
+    source:
+      type: manual
+      url: "https://media.esa.int/global/public/on-demand/image/2026/12/402968/image-thumb__402968__fit_medium/roman-abell-3128-4k.83794d53.webp"
+      width_deg: 0.80
+      rotation: 0
+      solve: true
+  - id: roman-galactic-center
+    name: "Milky Way core (Roman first light)"
+    mission: roman
+    ra: 266.4168
+    dec: -29.0078
+    fov: 2.0
+    con: SGR
+    credits: "NASA, STScI, Caltech/IPAC. Image processing: A. Pagan, J. DePasquale, R. Hurt, D. Fadda, M. Rizzo"
+    creditsUrl: "https://www.esa.int/About_Us/Directorates/Science/First_images_from_Roman_Space_Telescope_unveiled"
+    desc: "A mosaic of 28 Roman fields around the centre of our galaxy and its black hole, Sagittarius A*: about 300 million stars, plus planetary nebulae and suspected Herbig-Haro objects."
+    approximate: true
+    source:
+      type: manual
+      url: "https://media.esa.int/global/public/on-demand/image/2026/12/402972/image-thumb__402972__fit_medium/roman-galcen-4k.e34f9b54.webp"
+      width_deg: 4.0
+      rotation: 31.4
+      solve: true
+  - id: roman-orion
+    name: "Orion Nebula (Roman first light)"
+    mission: roman
+    ra: 83.8221
+    dec: -5.3911
+    fov: 0.5
+    con: ORI
+    credits: "NASA, STScI, Caltech/IPAC. Image processing: J. DePasquale, R. Hurt, A. Pagan, D. Fadda, M. Rizzo"
+    creditsUrl: "https://www.esa.int/About_Us/Directorates/Science/First_images_from_Roman_Space_Telescope_unveiled"
+    desc: "The Orion Nebula, a stellar nursery about 1,300–1,500 light-years away, showing discs of gas and dust that may form planets around young stars."
+    approximate: true
+    source:
+      type: manual
+      url: "https://media.esa.int/global/public/on-demand/image/2026/12/402973/image-thumb__402973__fit_medium/roman-orion-4k.bfc774b0.webp"
+      width_deg: 0.80
+      rotation: 0
+      solve: true

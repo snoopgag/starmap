@@ -1,0 +1,145 @@
+# Build sky: fetch catalogues and telescope images, stitch them into HiPS tiles and publish
+# the finished site to the `site` branch (and to GitHub Pages when it is enabled).
+#
+# Runs on every push to main that touches the pipeline or the viewer, on demand from the
+# Actions tab, and weekly so newly published WorldWide Telescope / Roman images are picked up.
+name: Build sky
+
+on:
+  push:
+    branches: [main]
+    paths: ["pipeline/**", "web/**", ".github/workflows/build-sky.yml"]
+  workflow_dispatch:
+    inputs:
+      rebuild_catalogs:
+        description: "Rebuild star, deep-sky and constellation catalogues from source"
+        type: boolean
+        default: false
+      max_px:
+        description: "Longest side per stitched image (more = sharper, slower)"
+        default: "4096"
+      only:
+        description: "Space-separated image ids to force re-ingest (blank = use cache)"
+        default: ""
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-sky
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      ASTROMETRY_API_KEY: ${{ secrets.ASTROMETRY_API_KEY }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+
+      - name: Install pipeline
+        run: pip install -r pipeline/requirements.txt pytest
+
+      - name: Geometry self-test
+        working-directory: pipeline
+        run: python tests/test_geometry.py
+
+      - name: Fetch open data sources
+        run: |
+          mkdir -p src
+          git clone --depth 1 https://github.com/WorldWideTelescope/wwt-core-catalogs src/wwt-core-catalogs
+          if [ "${{ inputs.rebuild_catalogs }}" = "true" ]; then
+            git clone --depth 1 https://github.com/mattiaverga/OpenNGC src/OpenNGC
+            git clone --depth 1 https://github.com/ofrohn/d3-celestial src/d3-celestial
+            curl -fsSL -o src/athyg_m11.csv.gz https://raw.githubusercontent.com/astronexus/ATHYG-Database/main/data/subsets/athyg_32_reduced_m11.csv.gz
+            curl -fsSL -o src/hygdata_v41.csv https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv
+          fi
+
+      - name: Image registry (WWT catalogues + pipeline/sources)
+        working-directory: pipeline
+        run: python -m skypipe.registry --wwt ../src/wwt-core-catalogs --extra sources --out ../web/data/images.json
+
+      - name: Catalogues
+        if: inputs.rebuild_catalogs
+        working-directory: pipeline
+        run: |
+          python -m skypipe.catalogs --athyg ../src/athyg_m11.csv.gz --hyg ../src/hygdata_v41.csv \
+            --openngc ../src/OpenNGC --d3 ../src/d3-celestial --out ../web/data
+          python -m skypipe.starfield --hyg ../src/hygdata_v41.csv --out ../web/hips/catalog-sky --max-order 3
+
+      - name: Restore image cache
+        uses: actions/cache@v4
+        with:
+          path: work
+          key: sky-work-${{ hashFiles('pipeline/skypipe/hips.py', 'pipeline/skypipe/sources.py') }}-${{ hashFiles('pipeline/showcase.yaml', 'pipeline/sources/*.yaml') }}
+          restore-keys: |
+            sky-work-${{ hashFiles('pipeline/skypipe/hips.py', 'pipeline/skypipe/sources.py') }}-
+
+      - name: Offline survey backdrop (DSS2 colour, orders 0-3)
+        run: |
+          cd pipeline
+          python -m skypipe.mirror https://alasky.cds.unistra.fr/DSS/DSSColor ../work/dss2-color --max-order 3 \
+            || python -m skypipe.mirror https://alaskybis.cds.unistra.fr/DSS/DSSColor ../work/dss2-color --max-order 3 \
+            || echo "::warning::DSS mirror unavailable; site will use the catalogue sky offline"
+          if [ -f ../work/dss2-color/properties ]; then cp -r ../work/dss2-color ../web/hips/dss2-color; fi
+
+      - name: Stitch telescope images
+        working-directory: pipeline
+        run: |
+          python -m skypipe.ingest --showcase showcase.yaml --registry ../web/data/images.json \
+            --work ../work --web ../web --max-px "${{ inputs.max_px || '4096' }}" \
+            ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
+
+      - name: Build report
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          m = json.loads(pathlib.Path("web/data/mosaic.json").read_text())
+          print(f"### Telescope mosaic\n{len(m['images'])} images, {m['tiles']} tiles, orders 0..{m['max_order']}\n")
+          print("| image | order | \"/px | placement |\n|---|---|---|---|")
+          for i in m["images"]:
+              how = "solved (astrometry.net)" if i.get("solved") else ("approximate" if i["approximate"] else "exact (WCS)")
+              print(f"| {i['id']} | {i['order']} | {i['scale']} | {how} |")
+          EOF
+          du -sh web web/hips/* | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish to the site branch
+        run: |
+          cd web
+          touch .nojekyll
+          git init -q -b site
+          git config user.name "starmap-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Site build ${GITHUB_SHA::7} ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" site
+          rm -rf .git
+
+      - name: Upload Pages artifact
+        if: vars.PAGES_ENABLED == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    if: vars.PAGES_ENABLED == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

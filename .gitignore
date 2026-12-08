@@ -1,0 +1,12 @@
+# pipeline working data and downloaded sources
+work/
+src/
+__pycache__/
+*.pyc
+.pytest_cache/
+# built by the "Build sky" workflow and published on the `site` branch
+web/hips/telescope-mosaic/
+web/hips/dss2-color/
+web/data/thumbs/
+web/data/mosaic.json
+.DS_Store

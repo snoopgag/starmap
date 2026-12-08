@@ -1,0 +1,10 @@
+# skypipe: Starmap data pipeline (Python 3.11+)
+numpy>=2.0
+astropy>=7.0
+astropy-healpix>=1.0
+reproject>=0.21
+scipy>=1.13
+pillow>=11.0
+requests>=2.32
+pyyaml>=6.0
+pyavm>=0.9.6

@@ -1,0 +1,45 @@
+# Images stitched into the bundled telescope mosaic (web/hips/telescope-mosaic).
+#
+# Every other registry image (about 4,000) is still on the map: the viewer streams it live
+# from its WWT tile pyramid when you open it.  Images listed here are reprojected onto the
+# shared HEALPix grid, so they show up as part of the sky itself and work offline.
+#
+# To add an image: put its registry id (see web/data/images.json, or the #img-<id> part of
+# a viewer link) on a new line and re-run the "Build sky" workflow.  Sharper images are
+# composited over coarser ones automatically.
+max_px: 4096      # longest side loaded per image; raise for more detail (more tiles)
+max_order: 13     # deepest HiPS order (order 13 = 0.05"/px)
+images:
+  # --- Webb ---
+  - weic2205a                                   # Cosmic Cliffs, Carina
+  - webb-delivers-deepest-infrared-image-of-universe   # SMACS 0723 deep field
+  - jwst-stephan-s-quintet-nircam-and-miri
+  - weic2211a                                   # Cartwheel Galaxy
+  - pillarsofcreation_composite
+  - weic2411a                                   # Horsehead
+  - weic2316a                                   # Rho Ophiuchi
+  - weic2311a                                   # Cassiopeia A
+  - weic2301a                                   # NGC 346
+  - weic2307a                                   # WR 124
+  - weic2212a                                   # Tarantula
+  - jwst-southern-ring-nebula-nircam
+  - long-wavelength-nircam-orion-nebula
+  - weic2326e                                   # Crab Nebula
+  - weic2403c                                   # NGC 628 (PHANGS)
+  # --- Hubble ---
+  - heic1501a                                   # Pillars of Creation (2014)
+  - heic0611b                                   # Ultra Deep Field
+  - heic1502a                                   # Andromeda (PHAT)
+  - heic1509a                                   # Westerlund 2
+  - heic1608a                                   # Bubble Nebula
+  - heic1520a                                   # Veil Nebula
+  - heic1402b                                   # Tarantula
+  - weic2301c                                   # NGC 346 (Hubble)
+  - weic2307f                                   # WR 124 (Hubble)
+  - hubble-probes-the-great-orion-nebula        # Orion Nebula mosaic
+  - giant-hubble-mosaic-of-the-crab-nebula
+  - sombrero-galaxy-messier-104-m104
+  - out-of-this-whirl-the-whirlpool-galaxy-m51-and-c
+  - heic1808a                                   # Lagoon Nebula
+  # --- Roman (every image in pipeline/sources/*.yaml with mission: roman) ---
+  - mission: roman
