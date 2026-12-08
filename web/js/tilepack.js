@@ -7,7 +7,7 @@
 // index.json: { "files": ["p000.bin", ...], "prefixes": ["hips/dss2-color/Norder", ...],
 //               "entries": { "<path relative to the site>": [fileIndex, offset, length] } }
 
-const TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', bin: 'application/octet-stream', fits: 'application/fits' };
+const TYPES = { txt: 'text/plain', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', bin: 'application/octet-stream', fits: 'application/fits' };
 const nativeFetch = window.fetch.bind(window);
 let index = null;
 let packDir = '';
@@ -24,7 +24,13 @@ function loadPack(i) {
   if (!packs.has(i)) {
     packs.set(i, nativeFetch(packDir + index.files[i]).then((r) => {
       if (!r.ok) throw new Error(`pack ${index.files[i]}: HTTP ${r.status}`);
-      return r.blob();
+      if (index.encoding !== 'base64') return r.blob();
+      return r.text().then((t) => {
+        const bin = atob(t.trim());
+        const u8 = new Uint8Array(bin.length);
+        for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+        return new Blob([u8]);
+      });
     }).catch((e) => { packs.delete(i); throw e; }));
   }
   return packs.get(i);

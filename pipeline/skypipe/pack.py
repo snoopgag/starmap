@@ -14,7 +14,7 @@ import re
 import shutil
 from pathlib import Path
 
-PACKABLE = re.compile(r"^(hips/[^/]+/Norder\d+/.+\.(jpg|jpeg|png|webp)|data/stars/t\d+/c[\d_]+\.bin)$")
+PACKABLE = re.compile(r"^(hips/[^/]+/Norder\d+/.+\.(jpg|jpeg|png|webp)|hips/[^/]+/(properties|Moc\.fits)|data/stars/t\d+/c[\d_]+\.bin)$")
 TARGET = 8 * 1024 * 1024
 
 
@@ -25,7 +25,7 @@ def group_of(rel: str) -> str:
     return rel.rsplit("/", 1)[0]
 
 
-def build(src: Path, dst: Path, target: int = TARGET) -> dict:
+def build(src: Path, dst: Path, target: int = TARGET, b64: bool = False) -> dict:
     if dst.exists():
         shutil.rmtree(dst)
     files = sorted(p for p in src.rglob("*") if p.is_file())
@@ -61,8 +61,19 @@ def build(src: Path, dst: Path, target: int = TARGET) -> dict:
             buf.write(data)
             size += len(data)
         flush()
+    encoding = "raw"
+    if b64:
+        # Some hosts only serve known text/media types: ship packs as base64 text.
+        import base64
+        for i, n in enumerate(names):
+            raw = dst / "packs" / n
+            txt = raw.with_suffix(".txt")
+            txt.write_bytes(base64.b64encode(raw.read_bytes()))
+            raw.unlink()
+            names[i] = txt.name
+        encoding = "base64"
     (dst / "packs" / "index.json").write_text(json.dumps(
-        {"files": names, "prefixes": prefixes, "entries": entries}, separators=(",", ":")))
+        {"files": names, "encoding": encoding, "prefixes": prefixes, "entries": entries}, separators=(",", ":")))
     n_out = sum(1 for p in dst.rglob("*") if p.is_file())
     total = sum(p.stat().st_size for p in dst.rglob("*") if p.is_file())
     print(f"packed {len(entries)} files into {len(names)} packs; site now {n_out} files, {total / 1e6:.1f} MB")
@@ -75,5 +86,6 @@ if __name__ == "__main__":
     ap.add_argument("src", type=Path)
     ap.add_argument("dst", type=Path)
     ap.add_argument("--target-mb", type=float, default=8)
+    ap.add_argument("--base64", action="store_true", help="write packs as base64 .txt (hosts that refuse .bin)")
     a = ap.parse_args()
-    build(a.src, a.dst, int(a.target_mb * 1024 * 1024))
+    build(a.src, a.dst, int(a.target_mb * 1024 * 1024), a.base64)
