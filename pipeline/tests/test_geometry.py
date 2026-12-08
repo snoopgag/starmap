@@ -46,29 +46,33 @@ def run(rot, tmp):
     w_fits = WCS(topdown_to_fits(hdr_td))
     ing = Ingestable(rec["id"], np.flipud(img).copy(), w_fits, {})
     meta = build_image_hips(ing, tmp / rec["id"], max_order=10, log=lambda *a: None)
-    order = meta["order"]
-    # find each star in tiles
+    top = meta["order"]
+    # find each star in the native tiles AND in the down-sampled parent orders, which
+    # checks the child-quadrant layout of the pyramid as well as the reprojection
     worst = 0
     assert len(drawn) >= 4
-    for ra, dec in drawn:
-        from astropy_healpix import HEALPix
-        import astropy.units as u
+    from astropy_healpix import HEALPix
+    import astropy.units as u
+    for order in (top, top - 1, top - 2):
+        thresh = 100 if order == top else 40
         hp = HEALPix(nside=2 ** order, order="nested", frame=ICRS())
-        n = int(hp.lonlat_to_healpix(ra * u.deg, dec * u.deg))
-        p = tile_path(tmp / rec["id"], order, n)
-        if not p.exists():
-            continue
-        t = np.asarray(Image.open(p).convert("RGBA"))[..., 0].astype(float)
-        th = tile_header(level=order, index=n, frame=ICRS(), tile_dims=512)
-        th = th[0] if isinstance(th, tuple) else th
-        x, y = WCS(th).world_to_pixel_values(ra, dec)
-        row, col = 511 - float(y), float(x)
-        r0, c0 = int(row), int(col)
-        win = t[max(0, r0 - 8):r0 + 9, max(0, c0 - 8):c0 + 9]
-        if win.max() < 100:
-            raise AssertionError(f"rot={rot}: star at {ra},{dec} not found near expected pixel")
-        rr, cc = np.unravel_index(np.argmax(win), win.shape)
-        worst = max(worst, math.hypot(rr + max(0, r0 - 8) - row, cc + max(0, c0 - 8) - col))
+        for ra, dec in drawn:
+            n = int(hp.lonlat_to_healpix(ra * u.deg, dec * u.deg))
+            p = tile_path(tmp / rec["id"], order, n)
+            if not p.exists():
+                raise AssertionError(f"rot={rot}: tile missing at order {order}")
+            t = np.asarray(Image.open(p).convert("RGBA"))[..., 0].astype(float)
+            th = tile_header(level=order, index=n, frame=ICRS(), tile_dims=512)
+            th = th[0] if isinstance(th, tuple) else th
+            x, y = WCS(th).world_to_pixel_values(ra, dec)
+            row, col = 511 - float(y), float(x)
+            r0, c0 = int(row), int(col)
+            win = t[max(0, r0 - 8):r0 + 9, max(0, c0 - 8):c0 + 9]
+            if win.max() < thresh:
+                raise AssertionError(f"rot={rot}: star at {ra},{dec} not found near expected pixel (order {order})")
+            if order == top:
+                rr, cc = np.unravel_index(np.argmax(win), win.shape)
+                worst = max(worst, math.hypot(rr + max(0, r0 - 8) - row, cc + max(0, c0 - 8) - col))
     return worst
 
 

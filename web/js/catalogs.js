@@ -314,7 +314,7 @@ export function refresh() {
   // The bundled catalogue sky is only 51"/px; past that, fade it and let the crisp
   // catalogue dots carry the view so nothing looks pixelated.
   const baseL = sky.engine().getBaseImageLayer?.();
-  if (baseL?.setOpacity) baseL.setOpacity(state.base === 'catalog-sky' ? Math.max(0.12, Math.min(1, (v.fov - 1) / 6)) : 1);
+  if (baseL?.setOpacity) baseL.setOpacity(['catalog-sky', 'dss-bundled'].includes(state.base) ? Math.max(0.12, Math.min(1, (v.fov - 1) / 6)) : 1);
   cats.con[state.show.conLabels ? 'show' : 'hide']();
 
   // stars: names always from tier 0; dots by zoom

@@ -60,8 +60,12 @@ def _frame():
 
 
 def _quadrant(q: int, size: int):
-    """Pixel offset (x, y_from_top) of child q inside its parent tile (HiPS nested order)."""
-    return (q >> 1) * size // 2, (1 - (q & 1)) * size // 2
+    """Pixel offset (x, y_from_top) of child q inside its parent tile (HiPS nested order).
+
+    Verified against reproject's tile WCS (tests/test_geometry.py::check_quadrants):
+    q=0 top-left, q=1 bottom-left, q=2 top-right, q=3 bottom-right.
+    """
+    return (q >> 1) * size // 2, (q & 1) * size // 2
 
 
 def build_image_hips(img: Ingestable, out_dir: Path, max_order: int = 16, min_order: int = 0,
@@ -182,7 +186,7 @@ def merge_mosaic(inputs: list[Path], out_dir: Path, title: str, description: str
                         for j in range(d - 1, -1, -1):
                             q = (n >> (2 * j)) & 3
                             size //= 2
-                            dx, dy = (q >> 1) * size, (1 - (q & 1)) * size
+                            dx, dy = _quadrant(q, 2 * size)
                             x += dx
                             y += dy
                         if size < 2:
