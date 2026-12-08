@@ -10,6 +10,7 @@ import * as study from './study.js';
 import * as tours from './tours.js';
 import * as srch from './search.js';
 import { altAz } from './astro.js';
+import { installTilePacks } from './tilepack.js';
 
 const $ = (s) => document.querySelector(s);
 const bootMsg = (t) => { const el = $('#bootmsg'); if (el) el.textContent = t; };
@@ -76,6 +77,7 @@ function applyView(b) {
 }
 
 async function boot() {
+  await installTilePacks();
   bootMsg('Checking connection to sky surveys…');
   const [live, hasMosaic, hasDss] = await Promise.all([
     probeLive(), exists('hips/telescope-mosaic/properties'), exists('hips/dss2-color/properties'),
@@ -309,5 +311,8 @@ const handlers = {
 
 boot().catch((e) => {
   console.error(e);
-  bootMsg('Something went wrong starting the map: ' + (e.message || e));
+  const msg = String(e?.message || e);
+  bootMsg(/webgl/i.test(msg)
+    ? 'This sky map needs WebGL 2 for its graphics. Turn on hardware acceleration in your browser settings, or try another browser or device.'
+    : 'Something went wrong starting the map: ' + msg);
 });

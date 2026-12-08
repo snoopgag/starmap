@@ -1,1 +1,4 @@
-aladin-lite 3.9.4 (npm), unmodified. LGPL-3.0-or-later. https://github.com/cds-astro/aladin-lite
+aladin-lite 3.9.4 (npm). LGPL-3.0-or-later. https://github.com/cds-astro/aladin-lite
+One change: the WebAssembly core, inlined in the npm build as a data: URI, is stored as
+aladin-core.wasm and loaded by relative URL, so the viewer runs under content security
+policies that block data: fetches. The wasm bytes are unmodified.

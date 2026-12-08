@@ -47,6 +47,9 @@ python -m skypipe.mirror https://alasky.cds.unistra.fr/DSS/DSSColor ../web/hips/
 python -m skypipe.ingest --showcase showcase.yaml --work ../work --web ../web
 ```
 
+For hosts that cap the number of files per site, `python -m skypipe.pack web dist` folds the
+tiles and star chunks into a few pack files that `web/js/tilepack.js` serves transparently.
+
 The workflow in `.github/workflows/build-sky.yml` does all of this. Set the optional
 `ASTROMETRY_API_KEY` repository secret (free key from nova.astrometry.net) to have images
 without published astrometry, such as Roman's first-light pictures, blind-solved against the
