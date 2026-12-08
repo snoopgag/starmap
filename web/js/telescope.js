@@ -257,7 +257,7 @@ async function stitch(rec, level, crop, onProgress) {
       onProgress?.(++done, jobs.length);
     }
   };
-  await Promise.all(Array.from({ length: 10 }, worker));
+  await Promise.all(Array.from({ length: Math.min(16, jobs.length) }, worker));
   if (!got) throw new Error('No tiles could be loaded (offline, or the host blocks image requests).');
   const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
   return URL.createObjectURL(blob);
@@ -273,29 +273,57 @@ function imageBox(rec, level) {
   return [0, 0, N, N];
 }
 
+const levelFor = (rec, maxPx) => {
+  let L = rec.wwt.levels;
+  while (L > 0) {
+    const b = imageBox(rec, L);
+    if (Math.max(b[2] - b[0], b[3] - b[1]) <= maxPx) break;
+    L--;
+  }
+  return L;
+};
+async function stitchLayer(rec, L, name, onProgress) {
+  const b = imageBox(rec, L);
+  const url = await stitch(rec, L, [b[0], b[1], b[2] - b[0], b[3] - b[1]], onProgress);
+  await sky.addWcsImage(name, url, fitsHeader(wwtWcs(rec, L), b[0], b[1], b[2] - b[0], b[3] - b[1]));
+  return url;
+}
+
+// Opening an image: the tiles start downloading while the view is still flying there.
+// A quick low-resolution pass (a handful of tiles) appears first, then the sharp pass
+// (up to ~2k px) replaces it; zooming in further triggers updateDetail().
 export async function showImage(rec, { fly = true, onProgress } = {}) {
-  if (fly) await sky.goTo(rec.ra, rec.dec, Math.max(0.004, (rec.fov || 0.1) * 1.6));
+  const flight = fly ? sky.goTo(rec.ra, rec.dec, Math.max(0.004, (rec.fov || 0.1) * 1.6)) : Promise.resolve();
   if (state.mode !== 'live' || rec.wwt?.proj !== 'tan') {
+    await flight;
     if (rec.baked) return { ok: true, baked: true };
     if (state.mode !== 'live') return { ok: false, reason: 'offline' };
   }
-  if (active.has(rec.id)) return { ok: true };
-  const w = rec.wwt;
-  // first pass: whole image at the deepest level that keeps it under ~2k px
-  let L = w.levels;
-  while (L > 0) {
-    const b = imageBox(rec, L);
-    if (Math.max(b[2] - b[0], b[3] - b[1]) <= 2048) break;
-    L--;
-  }
-  const b = imageBox(rec, L);
-  const g = wwtWcs(rec, L);
-  const url = await stitch(rec, L, [b[0], b[1], b[2] - b[0], b[3] - b[1]], onProgress);
-  const name = `img-${rec.id}`;
-  await sky.addWcsImage(name, url, fitsHeader(g, b[0], b[1], b[2] - b[0], b[3] - b[1]));
-  active.set(rec.id, { level: L, layers: [name], detail: null, url });
+  if (active.has(rec.id)) { await flight; return { ok: true }; }
+  const Lfull = levelFor(rec, 2048);
+  const Lquick = Math.min(Lfull, levelFor(rec, 512));
+  const entry = { level: Lquick, layers: [], detail: null, url: null };
+  active.set(rec.id, entry);
   bus.emit('activeImages', [...active.keys()]);
-  return { ok: true, level: L };
+  try {
+    const quickName = `img-${rec.id}-q`;
+    const [quickUrl] = await Promise.all([stitchLayer(rec, Lquick, quickName), flight]);
+    if (!active.has(rec.id)) { sky.removeLayerByName(quickName); return { ok: false, reason: 'closed' }; }
+    entry.layers = [quickName]; entry.url = quickUrl;
+    if (Lfull > Lquick) {
+      const name = `img-${rec.id}`;
+      const url = await stitchLayer(rec, Lfull, name, onProgress);
+      if (!active.has(rec.id)) { sky.removeLayerByName(name); return { ok: false, reason: 'closed' }; }
+      sky.removeLayerByName(quickName);
+      URL.revokeObjectURL(quickUrl);
+      Object.assign(entry, { level: Lfull, layers: [name], url });
+    }
+    return { ok: true, level: entry.level };
+  } catch (e) {
+    active.delete(rec.id);
+    bus.emit('activeImages', [...active.keys()]);
+    throw e;
+  }
 }
 
 export function hideImage(id) {
@@ -322,6 +350,7 @@ async function updateDetail() {
   const screenScale = v.fov / v.width; // deg per screen px
   for (const [id, a] of active) {
     const rec = byId.get(id);
+    if (!rec?.wwt) continue;
     const w = rec.wwt;
     let L = a.level;
     while (L < w.levels && wwtWcs(rec, L).s > screenScale * 1.15) L++;

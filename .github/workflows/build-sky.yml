@@ -87,6 +87,10 @@ jobs:
           restore-keys: |
             sky-work-${{ hashFiles('pipeline/skypipe/hips.py') }}-
 
+      - name: Measure image extents (so the viewer skips empty tiles)
+        working-directory: pipeline
+        run: python -m skypipe.bbox --registry ../web/data/images.json --cache ../work/bbox.json
+
       - name: Offline survey backdrop (DSS2 colour, orders 0-3)
         run: |
           cd pipeline
