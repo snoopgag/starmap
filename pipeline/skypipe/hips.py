@@ -170,8 +170,16 @@ def merge_mosaic(inputs: list[Path], out_dir: Path, title: str, description: str
     max_orders = [max(s) if s else -1 for _, s in scans]
     all_orders = sorted(set(k for _, s in scans for k in s))
     total = 0
+    unions = {k: set().union(*(s.get(k, set()) for _, s in scans)) for k in all_orders}
+    # Complete every refined tile: when any child of a tile exists, make all four, filling
+    # the others from coarser images.  Viewers draw a missing child as a hole rather than
+    # falling back to the parent, so without this a sharp image punches gaps into the
+    # coarser image around it.
+    for k in all_orders[1:]:
+        for parent in {n >> 2 for n in unions[k]} & unions.get(k - 1, set()):
+            unions[k].update(4 * parent + q for q in range(4))
     for k in all_orders:
-        union = set().union(*(s.get(k, set()) for _, s in scans))
+        union = unions[k]
         for n in sorted(union):
             canvas = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
             for (root, s), mo in zip(scans, max_orders):
@@ -194,6 +202,8 @@ def merge_mosaic(inputs: list[Path], out_dir: Path, title: str, description: str
                         src = Image.open(tile_path(root, mo, anc)).convert("RGBA")
                         crop = src.crop((x, y, x + size, y + size)).resize((TILE, TILE), Image.BICUBIC)
                         canvas = Image.alpha_composite(canvas, crop)
+            if canvas.getchannel("A").getextrema()[1] == 0:
+                continue
             p = tile_path(tmp, k, n)
             p.parent.mkdir(parents=True, exist_ok=True)
             canvas.save(p, quality=86, method=4)

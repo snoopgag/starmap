@@ -8,7 +8,7 @@ stars, galaxies and telescope detail appear.
 **Features**
 
 * Deep-zoom sky (HiPS/HEALPix) from a whole-sky backdrop down to Hubble/Webb resolution
-* About 4,000 telescope images on the map (1,384 Hubble, 308 Webb, 6 Roman, plus ESO, Chandra,
+* About 3,700 telescope images on the map (1,087 Hubble, 308 Webb, 6 Roman, plus ESO, Chandra,
   Spitzer and NOIRLab), each in its true position, orientation and scale; open any one to
   stream it at full detail
 * A stitched telescope mosaic that new or sharper images composite into (`pipeline/`)

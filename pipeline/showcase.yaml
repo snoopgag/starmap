@@ -38,10 +38,6 @@ images:
   - heic1402b                                   # Tarantula
   - weic2301c                                   # NGC 346 (Hubble)
   - weic2307f                                   # WR 124 (Hubble)
-  - hubble-probes-the-great-orion-nebula        # Orion Nebula mosaic
-  - giant-hubble-mosaic-of-the-crab-nebula
-  - sombrero-galaxy-messier-104-m104
-  - out-of-this-whirl-the-whirlpool-galaxy-m51-and-c
   - heic1808a                                   # Lagoon Nebula
   # --- Roman (every image in pipeline/sources/*.yaml with mission: roman) ---
   - mission: roman

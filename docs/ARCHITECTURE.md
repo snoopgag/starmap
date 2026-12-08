@@ -4,7 +4,7 @@
             open data (GitHub)                    image servers (NASA/ESA/WWT/CDS)
   AT-HYG, HYG, OpenNGC, d3-celestial      WWT tile pyramids, ESA/STScI releases, DSS2
                  |                                         |
-        skypipe.catalogs                      skypipe.registry  (WCS for ~4,000 images)
+        skypipe.catalogs                      skypipe.registry  (WCS for ~3,700 images)
         skypipe.starfield                     skypipe.ingest    (load -> solve -> reproject)
                  |                            skypipe.mirror    (offline survey backdrop)
                  v                                         v

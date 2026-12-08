@@ -124,6 +124,10 @@ def build(wwt_dir: Path, out: Path, extra_dir: Path | None = None) -> dict:
         if not ((proj == "Tan" and levels > 0) or proj == "SkyImage"):
             continue
         url = a["Url"].replace("http://", "https://")
+        if "virtualearth.net" in url:
+            # ~300 early studies were hosted on the retired Bing tile servers; their tiles
+            # no longer resolve, so they cannot be shown or stitched.
+            continue
         name = a.get("Name", "").strip()
         credits = (el.findtext("Credits") or "").strip()
         curl = (el.findtext("CreditsUrl") or "").strip()
