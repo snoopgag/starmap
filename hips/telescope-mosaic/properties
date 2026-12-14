@@ -1,0 +1,14 @@
+creator_did         = ivo://starmap/P/telescope-mosaic
+obs_title           = Starmap telescope mosaic
+obs_description     = Hubble, Webb and Roman images reprojected onto one HEALPix grid
+obs_copyright       = NASA, ESA, CSA, STScI and the image teams listed in data/mosaic.json
+dataproduct_type    = image
+hips_version        = 1.4
+hips_release_date   = 2026-12-14T09:00Z
+hips_status         = public master clonableOnce
+hips_tile_format    = webp
+hips_tile_width     = 512
+hips_order          = 13
+hips_order_min      = 0
+hips_frame          = equatorial
+hips_builder        = starmap skypipe

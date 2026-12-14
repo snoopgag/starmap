@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starmap</title>
+<meta name="claude:search" content="Starmap is a zoomable atlas of the real night sky, like an Earth browser for space. You pan and zoom across stars placed from the Hipparcos catalogue, and Hubble, Webb and Roman telescope images placed by their astrometric solutions, search any object, save bookmarks to a profile and study what is up tonight. It looks like a dark planetarium with glowing outlines, labels and floating glass panels.">
+<meta name="description" content="A zoomable atlas of the real sky, stitched from Hubble, Webb and Roman telescope images placed at their exact positions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@300;500;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="boot"><div class="bootin"><div class="mark" aria-hidden="true"></div><h1>Starmap</h1><p id="bootmsg">Loading…</p></div></div>
+
+<main id="sky" aria-label="Interactive sky map"></main>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="Starmap home"><span class="mark" aria-hidden="true"></span><span>Starmap</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search stars, galaxies, images or coordinates" autocomplete="off" spellcheck="false" aria-label="Search the sky" aria-controls="results">
+    <ul id="results" role="listbox" hidden></ul>
+  </div>
+  <nav class="nav" aria-label="Panels">
+    <button data-panel="explore" aria-pressed="false">Explore</button>
+    <button data-panel="images" aria-pressed="false">Images</button>
+    <button data-panel="layers" aria-pressed="false">Layers</button>
+    <button data-panel="saved" aria-pressed="false">Saved</button>
+    <button data-panel="study" aria-pressed="false">Study</button>
+    <button id="profileBtn" class="profile" data-panel="profile" aria-pressed="false" aria-label="Profile"></button>
+  </nav>
+</header>
+
+<aside id="panel" hidden></aside>
+<section id="card" class="card" hidden aria-live="polite"></section>
+<section id="tour" class="tour" hidden aria-live="polite"></section>
+
+<div class="zoom" role="group" aria-label="Zoom">
+  <button id="zoomIn" aria-label="Zoom in">+</button>
+  <button id="zoomOut" aria-label="Zoom out">−</button>
+  <button id="home" aria-label="Show the whole sky">◎</button>
+</div>
+
+<footer id="status" class="status"></footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="modal" class="modal" hidden></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

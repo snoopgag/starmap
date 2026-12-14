@@ -1,0 +1,14 @@
+creator_did         = ivo://starmap/P/catalog-sky
+obs_title           = Catalog sky (HYG stars + Milky Way)
+obs_description     = Stars rendered from the HYG catalogue (Hipparcos, Yale BSC, Gliese) with an analytic Milky Way glow model.
+obs_copyright       = HYG database (CC BY-SA 4.0)
+dataproduct_type    = image
+hips_version        = 1.4
+hips_release_date   = 2026-12-08T12:42Z
+hips_status         = public master clonableOnce
+hips_tile_format    = jpeg
+hips_tile_width     = 512
+hips_order          = 3
+hips_order_min      = 0
+hips_frame          = equatorial
+hips_builder        = starmap skypipe
